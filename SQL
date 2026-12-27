@@ -1,0 +1,482 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Hôte : 127.0.0.1
+-- Généré le : sam. 16 août 2025 à 23:26
+-- Version du serveur : 10.4.32-MariaDB
+-- Version de PHP : 8.0.30
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Base de données : `agrodb`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `alertes`
+--
+
+CREATE TABLE `alertes` (
+  `id` int(11) NOT NULL,
+  `id_exploitation` int(11) NOT NULL,
+  `message` text NOT NULL,
+  `statut` enum('nouvelle','traitée') DEFAULT 'nouvelle',
+  `date` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `cycles_culture`
+--
+
+CREATE TABLE `cycles_culture` (
+  `id` int(11) NOT NULL,
+  `exploitation_id` int(11) NOT NULL,
+  `variete` varchar(100) DEFAULT NULL,
+  `date_semis` date DEFAULT NULL,
+  `date_prev_recolte` date DEFAULT NULL,
+  `date_recolte` date DEFAULT NULL,
+  `notes` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `exploitations`
+--
+
+CREATE TABLE `exploitations` (
+  `id` int(11) NOT NULL,
+  `id_agriculteur` int(11) NOT NULL,
+  `nom_champ` varchar(100) NOT NULL,
+  `culture` varchar(100) NOT NULL,
+  `superficie` decimal(10,2) NOT NULL,
+  `localisation_lat` double DEFAULT NULL,
+  `localisation_long` double DEFAULT NULL,
+  `date_saisie` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `exploitations`
+--
+
+INSERT INTO `exploitations` (`id`, `id_agriculteur`, `nom_champ`, `culture`, `superficie`, `localisation_lat`, `localisation_long`, `date_saisie`) VALUES
+(1, 2, 'Champ de Maïs', 'Maïs', 100.00, -6.533645130567532, 24.587402343750004, '2025-08-13 17:26:59'),
+(2, 2, 'TSHIELENGE 1', 'Manioc', 200.00, -6.12, 23.59, '2025-08-14 02:00:49'),
+(3, 5, 'Champ haricots', 'Haricots', 150.00, -4.3135463640685145, 15.3094482421875, '2025-08-14 04:03:41');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `message` varchar(255) NOT NULL,
+  `link` varchar(255) DEFAULT NULL,
+  `is_read` tinyint(1) DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `rapports`
+--
+
+CREATE TABLE `rapports` (
+  `id` int(11) NOT NULL,
+  `id_inspecteur` int(11) NOT NULL,
+  `id_exploitation` int(11) NOT NULL,
+  `commentaire` text DEFAULT NULL,
+  `date_rapport` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `rapports`
+--
+
+INSERT INTO `rapports` (`id`, `id_inspecteur`, `id_exploitation`, `commentaire`, `date_rapport`) VALUES
+(1, 3, 2, 'Pas de choses à dire pour le moment.', '2025-08-14 02:18:33');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `rendements`
+--
+
+CREATE TABLE `rendements` (
+  `id` int(11) NOT NULL,
+  `exploitation_id` int(11) NOT NULL,
+  `quantite_kg` decimal(12,2) NOT NULL,
+  `prix_vente_fc_kg` decimal(12,2) NOT NULL,
+  `date_recolte` date NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `semences`
+--
+
+CREATE TABLE `semences` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `culture` varchar(100) NOT NULL,
+  `quantite_kg` decimal(10,2) NOT NULL,
+  `prix_unitaire_fc` decimal(12,2) NOT NULL,
+  `date_achat` date NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `suivi_cultures`
+--
+
+CREATE TABLE `suivi_cultures` (
+  `id` int(11) NOT NULL,
+  `id_exploitation` int(11) NOT NULL,
+  `stade` varchar(100) DEFAULT NULL,
+  `observations` text DEFAULT NULL,
+  `date` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `taches`
+--
+
+CREATE TABLE `taches` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `exploitation_id` int(11) DEFAULT NULL,
+  `type` enum('semis','arrosage','fertilisation','traitement','recolte','inspection') NOT NULL,
+  `libelle` varchar(200) NOT NULL,
+  `date_prev` date NOT NULL,
+  `date_effective` date DEFAULT NULL,
+  `statut` enum('a_faire','fait','en_retard') DEFAULT 'a_faire',
+  `rappel_envoye` tinyint(1) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `user_zones`
+--
+
+CREATE TABLE `user_zones` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `zone_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `user_zones`
+--
+
+INSERT INTO `user_zones` (`id`, `user_id`, `zone_id`) VALUES
+(2, 2, 1),
+(3, 2, 2),
+(1, 3, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `utilisateurs`
+--
+
+CREATE TABLE `utilisateurs` (
+  `id` int(11) NOT NULL,
+  `nom` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `mot_de_passe` varchar(255) NOT NULL,
+  `role` enum('superadmin','admin','inspecteur','agriculteur') NOT NULL,
+  `date_creation` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `utilisateurs`
+--
+
+INSERT INTO `utilisateurs` (`id`, `nom`, `email`, `mot_de_passe`, `role`, `date_creation`) VALUES
+(1, 'Alphonse KAZADI', 'admin@agro.com', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', 'superadmin', '2025-08-13 17:24:41'),
+(2, 'Jean MUKENDI', 'agri1@agro.com', 'da02bef1e74c53f7ca5a7a99c2b668f0aca61d18c13aecec597ae26af9947373', 'agriculteur', '2025-08-13 17:24:43'),
+(3, 'Michel KIBAMBE', 'michelkibambe@gmail.com', 'ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f', 'inspecteur', '2025-08-14 02:17:43'),
+(4, 'Patient Mwanza', 'patientmwanza@gmail.com', 'ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f', 'admin', '2025-08-14 03:41:48'),
+(5, 'Honoré Yuma', 'honoreyuma@gmail.com', 'ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f', 'agriculteur', '2025-08-14 04:01:27');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `zones`
+--
+
+CREATE TABLE `zones` (
+  `id` int(11) NOT NULL,
+  `nom` varchar(120) NOT NULL,
+  `province` varchar(120) DEFAULT NULL,
+  `territoire` varchar(120) DEFAULT NULL,
+  `commune` varchar(120) DEFAULT NULL,
+  `description` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `zones`
+--
+
+INSERT INTO `zones` (`id`, `nom`, `province`, `territoire`, `commune`, `description`) VALUES
+(1, 'Mbujimayi', 'Kasaï Oriental', 'Tshilenge', 'Muya', NULL),
+(2, 'Kabinda', 'Lomami', 'Kabinda', 'Ludimbi', NULL);
+
+--
+-- Index pour les tables déchargées
+--
+
+--
+-- Index pour la table `alertes`
+--
+ALTER TABLE `alertes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `id_exploitation` (`id_exploitation`);
+
+--
+-- Index pour la table `cycles_culture`
+--
+ALTER TABLE `cycles_culture`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `exploitation_id` (`exploitation_id`);
+
+--
+-- Index pour la table `exploitations`
+--
+ALTER TABLE `exploitations`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `id_agriculteur` (`id_agriculteur`);
+
+--
+-- Index pour la table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`);
+
+--
+-- Index pour la table `rapports`
+--
+ALTER TABLE `rapports`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `id_inspecteur` (`id_inspecteur`),
+  ADD KEY `id_exploitation` (`id_exploitation`);
+
+--
+-- Index pour la table `rendements`
+--
+ALTER TABLE `rendements`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `exploitation_id` (`exploitation_id`);
+
+--
+-- Index pour la table `semences`
+--
+ALTER TABLE `semences`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`);
+
+--
+-- Index pour la table `suivi_cultures`
+--
+ALTER TABLE `suivi_cultures`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `id_exploitation` (`id_exploitation`);
+
+--
+-- Index pour la table `taches`
+--
+ALTER TABLE `taches`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `exploitation_id` (`exploitation_id`);
+
+--
+-- Index pour la table `user_zones`
+--
+ALTER TABLE `user_zones`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_user_zone` (`user_id`,`zone_id`),
+  ADD KEY `zone_id` (`zone_id`);
+
+--
+-- Index pour la table `utilisateurs`
+--
+ALTER TABLE `utilisateurs`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
+-- Index pour la table `zones`
+--
+ALTER TABLE `zones`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- AUTO_INCREMENT pour les tables déchargées
+--
+
+--
+-- AUTO_INCREMENT pour la table `alertes`
+--
+ALTER TABLE `alertes`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `cycles_culture`
+--
+ALTER TABLE `cycles_culture`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `exploitations`
+--
+ALTER TABLE `exploitations`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT pour la table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `rapports`
+--
+ALTER TABLE `rapports`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT pour la table `rendements`
+--
+ALTER TABLE `rendements`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `semences`
+--
+ALTER TABLE `semences`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `suivi_cultures`
+--
+ALTER TABLE `suivi_cultures`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `taches`
+--
+ALTER TABLE `taches`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `user_zones`
+--
+ALTER TABLE `user_zones`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT pour la table `utilisateurs`
+--
+ALTER TABLE `utilisateurs`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT pour la table `zones`
+--
+ALTER TABLE `zones`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- Contraintes pour les tables déchargées
+--
+
+--
+-- Contraintes pour la table `alertes`
+--
+ALTER TABLE `alertes`
+  ADD CONSTRAINT `alertes_ibfk_1` FOREIGN KEY (`id_exploitation`) REFERENCES `exploitations` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `cycles_culture`
+--
+ALTER TABLE `cycles_culture`
+  ADD CONSTRAINT `cycles_culture_ibfk_1` FOREIGN KEY (`exploitation_id`) REFERENCES `exploitations` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `exploitations`
+--
+ALTER TABLE `exploitations`
+  ADD CONSTRAINT `exploitations_ibfk_1` FOREIGN KEY (`id_agriculteur`) REFERENCES `utilisateurs` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `utilisateurs` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `rapports`
+--
+ALTER TABLE `rapports`
+  ADD CONSTRAINT `rapports_ibfk_1` FOREIGN KEY (`id_inspecteur`) REFERENCES `utilisateurs` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `rapports_ibfk_2` FOREIGN KEY (`id_exploitation`) REFERENCES `exploitations` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `rendements`
+--
+ALTER TABLE `rendements`
+  ADD CONSTRAINT `rendements_ibfk_1` FOREIGN KEY (`exploitation_id`) REFERENCES `exploitations` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `semences`
+--
+ALTER TABLE `semences`
+  ADD CONSTRAINT `semences_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `utilisateurs` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `suivi_cultures`
+--
+ALTER TABLE `suivi_cultures`
+  ADD CONSTRAINT `suivi_cultures_ibfk_1` FOREIGN KEY (`id_exploitation`) REFERENCES `exploitations` (`id`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `taches`
+--
+ALTER TABLE `taches`
+  ADD CONSTRAINT `taches_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `utilisateurs` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `taches_ibfk_2` FOREIGN KEY (`exploitation_id`) REFERENCES `exploitations` (`id`) ON DELETE SET NULL;
+
+--
+-- Contraintes pour la table `user_zones`
+--
+ALTER TABLE `user_zones`
+  ADD CONSTRAINT `user_zones_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `utilisateurs` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `user_zones_ibfk_2` FOREIGN KEY (`zone_id`) REFERENCES `zones` (`id`) ON DELETE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
